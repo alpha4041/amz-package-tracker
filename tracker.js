@@ -38,6 +38,14 @@ document.addEventListener('DOMContentLoaded', () => {
       sendResponse({ success: true });
     }
   });
+
+  // Listen for storage changes to enable live map updates
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName === 'local' && changes[STORAGE_KEY]) {
+      // Storage changed - reload orders to update map in real-time
+      loadOrders();
+    }
+  });
 });
 
 // Initialize Leaflet map
@@ -86,7 +94,8 @@ async function loadOrders() {
   // If we have a selected order, refresh its details
   if (selectedOrderId && orders[selectedOrderId]) {
     showOrderDetails(orders[selectedOrderId]);
-    updateMapForOrder(orders[selectedOrderId]);
+    // Always preserve map view when updating an already-selected order (for live updates)
+    updateMapForOrder(orders[selectedOrderId], true);
   }
 }
 
@@ -602,7 +611,15 @@ function showRouteOnMap(order, forScreenshot = false) {
 }
 
 // Update map for selected order
-function updateMapForOrder(order) {
+function updateMapForOrder(order, preserveView = false) {
+  // Save current map state if we want to preserve it
+  let savedCenter = null;
+  let savedZoom = null;
+  if (preserveView && map) {
+    savedCenter = map.getCenter();
+    savedZoom = map.getZoom();
+  }
+
   // Clear ALL existing markers (not just this order's markers)
   Object.keys(markers).forEach(trackingId => {
     if (markers[trackingId]) {
@@ -625,7 +642,14 @@ function updateMapForOrder(order) {
         icon: createCustomIcon('destination')
       }).addTo(map).bindPopup('🏠 Destinazione');
       markers[order.trackingId].push(destMarker);
-      map.setView([order.destLat, order.destLon], 15);
+      if (!preserveView) {
+        map.setView([order.destLat, order.destLon], 15);
+      }
+    }
+    
+    // Restore view if needed
+    if (preserveView && savedCenter && savedZoom) {
+      map.setView(savedCenter, savedZoom);
     }
     return;
   }
@@ -643,20 +667,29 @@ function updateMapForOrder(order) {
     }).addTo(map).bindPopup('🏠 Destinazione');
     markers[order.trackingId].push(destMarker);
 
-    // Fit bounds to show both markers with extra padding at bottom for overlay
-    const bounds = L.latLngBounds([
-      [order.courierLat, order.courierLon],
-      [order.destLat, order.destLon]
-    ]);
-    map.fitBounds(bounds, {
-      paddingTopLeft: [50, 50],
-      paddingBottomRight: [50, 200] // Extra padding at bottom for details overlay
-    });
+    if (!preserveView) {
+      // Fit bounds to show both markers with extra padding at bottom for overlay
+      const bounds = L.latLngBounds([
+        [order.courierLat, order.courierLon],
+        [order.destLat, order.destLon]
+      ]);
+      map.fitBounds(bounds, {
+        paddingTopLeft: [50, 50],
+        paddingBottomRight: [50, 200] // Extra padding at bottom for details overlay
+      });
+    }
   } else {
-    // Center on courier with offset for overlay
-    map.setView([order.courierLat, order.courierLon], 15);
-    // Pan up slightly to account for bottom overlay
-    map.panBy([0, -80]);
+    if (!preserveView) {
+      // Center on courier with offset for overlay
+      map.setView([order.courierLat, order.courierLon], 15);
+      // Pan up slightly to account for bottom overlay
+      map.panBy([0, -80]);
+    }
+  }
+
+  // Restore view if needed
+  if (preserveView && savedCenter && savedZoom) {
+    map.setView(savedCenter, savedZoom);
   }
 }
 

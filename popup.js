@@ -173,8 +173,26 @@ function hideMap() {
   document.getElementById('map').classList.remove('visible');
 }
 
-function updateMapForOrder(o) {
+// Track the currently displayed order to preserve view on updates
+let currentMapOrderId = null;
+
+function updateMapForOrder(o, preserveView = false) {
   if (!map) return;
+  
+  // Determine if we should preserve the view
+  const shouldPreserve = preserveView || (currentMapOrderId === o.trackingId);
+  
+  // Save current map state if preserving
+  let savedCenter = null;
+  let savedZoom = null;
+  if (shouldPreserve) {
+    savedCenter = map.getCenter();
+    savedZoom = map.getZoom();
+  }
+  
+  // Update current order ID
+  currentMapOrderId = o.trackingId;
+  
   // Clear previous markers
   if (courierMarker) { map.removeLayer(courierMarker); courierMarker = null; }
   if (destMarker) { map.removeLayer(destMarker); destMarker = null; }
@@ -204,13 +222,20 @@ function updateMapForOrder(o) {
     }).addTo(map);
   }
 
-  // Fit bounds
-  if (cLat && cLon && dLat && dLon) {
-    map.fitBounds([[cLat, cLon], [dLat, dLon]], { padding: [25, 25], maxZoom: 15 });
-  } else if (cLat && cLon) {
-    map.setView([cLat, cLon], 14);
-  } else if (dLat && dLon) {
-    map.setView([dLat, dLon], 14);
+  // Fit bounds only if not preserving view
+  if (!shouldPreserve) {
+    if (cLat && cLon && dLat && dLon) {
+      map.fitBounds([[cLat, cLon], [dLat, dLon]], { padding: [25, 25], maxZoom: 15 });
+    } else if (cLat && cLon) {
+      map.setView([cLat, cLon], 14);
+    } else if (dLat && dLon) {
+      map.setView([dLat, dLon], 14);
+    }
+  } else {
+    // Restore the saved view
+    if (savedCenter && savedZoom) {
+      map.setView(savedCenter, savedZoom);
+    }
   }
 }
 
@@ -236,7 +261,9 @@ function renderOrders(orders) {
   // Show map if we have GPS data
   if (gpsOrders.length > 0) {
     showMap();
-    updateMapForOrder(gpsOrders[0]);
+    // Preserve view if updating the same order (for live updates)
+    const shouldPreserve = currentMapOrderId === gpsOrders[0].trackingId;
+    updateMapForOrder(gpsOrders[0], shouldPreserve);
   } else {
     hideMap();
   }
@@ -585,6 +612,14 @@ async function loadOrders() {
 // ── Init ──────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
   loadOrders();
+
+  // Listen for storage changes to enable live map updates
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName === 'local' && changes[STORAGE_KEY]) {
+      // Storage changed - reload orders and update map in real-time
+      loadOrders();
+    }
+  });
 
   // Open Tracker
   el('openTracker').addEventListener('click', () => {
