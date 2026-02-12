@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amazon Package Tracker</title>
+  <link rel="stylesheet" href="leaflet/leaflet.css" />
+  <link rel="stylesheet" href="tracker.css" />
+</head>
+
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-content">
+        <div class="logo">
+          <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path
+              d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+            </path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+          <h1>Amazon Package Tracker</h1>
+        </div>
+        <div class="header-actions">
+          <div class="refresh-indicator" id="refreshIndicator">
+            <span class="refresh-dot"></span>
+            <span id="refreshCountdown">Aggiornamento tra 30s</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Sidebar with orders list -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <h2>Ordini Monitorati</h2>
+          <span class="order-count" id="orderCount">0</span>
+        </div>
+
+        <div class="orders-list" id="ordersList">
+          <!-- Orders will be populated here -->
+          <div class="empty-state" id="emptyState">
+            <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+            <p>Nessun ordine monitorato</p>
+            <span class="empty-hint">Vai su una pagina ordine Amazon e usa il menu contestuale "Traccia questo
+              ordine"</span>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <button class="btn btn-primary" id="sendTelegramStatus" title="Invia stato a Telegram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"></path>
+            </svg>
+            Test Telegram
+          </button>
+          <button class="btn btn-secondary" id="addDemoOrder" title="Aggiungi ordine demo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="16"></line>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+            </svg>
+            Demo
+          </button>
+          <button class="btn btn-secondary" id="openSettings" title="Impostazioni">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+              </path>
+            </svg>
+            Impostazioni
+          </button>
+
+          <button class="btn btn-secondary" id="clearDelivered">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            Rimuovi consegnati
+          </button>
+        </div>
+      </aside>
+
+      <!-- Map and details area -->
+      <section class="map-section">
+        <div id="map" class="map-container"></div>
+
+        <!-- Selected order details overlay -->
+        <div class="order-details" id="orderDetails">
+          <div class="details-header">
+            <h3 id="detailsTitle">Seleziona un ordine</h3>
+            <button class="btn-close" id="closeDetails">×</button>
+          </div>
+          <div class="details-content" id="detailsContent">
+            <p class="details-placeholder">Clicca su un ordine dalla lista per vedere i dettagli</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="leaflet/leaflet.js"></script>
+  <script src="tracker.js"></script>
+</body>
+
+</html>

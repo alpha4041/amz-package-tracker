@@ -1,0 +1,116 @@
+{
+  "manifest_version": 3,
+  "name": "Amazon Package Tracker",
+  "version": "1.3.4",
+  "description": "Traccia i pacchi Amazon con GPS - Tasto destro sulla pagina ordine per iniziare",
+  "permissions": [
+    "activeTab",
+    "tabs",
+    "cookies",
+    "storage",
+    "contextMenus",
+    "scripting",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://www.amazon.com/*",
+    "https://www.amazon.co.uk/*",
+    "https://www.amazon.ca/*",
+    "https://www.amazon.de/*",
+    "https://www.amazon.es/*",
+    "https://www.amazon.fr/*",
+    "https://www.amazon.it/*",
+    "https://track.amazon.it/*",
+    "https://www.amazon.co.jp/*",
+    "https://www.amazon.in/*",
+    "https://www.amazon.cn/*",
+    "https://www.amazon.com.sg/*",
+    "https://www.amazon.com.mx/*",
+    "https://www.amazon.ae/*",
+    "https://www.amazon.com.br/*",
+    "https://www.amazon.nl/*",
+    "https://www.amazon.com.au/*",
+    "https://www.amazon.com.tr/*",
+    "https://www.amazon.sa/*",
+    "https://www.amazon.se/*",
+    "https://www.amazon.pl/*",
+    "https://www.amazon.com.be/*",
+    "https://www.amazon.eg/*",
+    "https://www.amazon.co/*",
+    "https://www.amazon.com.cn/*",
+    "https://*.tile.openstreetmap.org/*",
+    "https://*.basemaps.cartocdn.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.amazon.com/*",
+        "https://www.amazon.co.uk/*",
+        "https://www.amazon.ca/*",
+        "https://www.amazon.de/*",
+        "https://www.amazon.es/*",
+        "https://www.amazon.fr/*",
+        "https://www.amazon.it/*",
+        "https://track.amazon.it/*",
+        "https://www.amazon.co.jp/*",
+        "https://www.amazon.in/*",
+        "https://www.amazon.cn/*",
+        "https://www.amazon.com.sg/*",
+        "https://www.amazon.com.mx/*",
+        "https://www.amazon.ae/*",
+        "https://www.amazon.com.br/*",
+        "https://www.amazon.nl/*",
+        "https://www.amazon.com.au/*",
+        "https://www.amazon.com.tr/*",
+        "https://www.amazon.sa/*",
+        "https://www.amazon.se/*",
+        "https://www.amazon.pl/*",
+        "https://www.amazon.com.be/*",
+        "https://www.amazon.eg/*",
+        "https://www.amazon.co/*",
+        "https://www.amazon.com.cn/*"
+      ],
+      "js": [
+        "content.js"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "pageScript.js",
+        "tracker.html",
+        "tracker.css",
+        "tracker.js",
+        "settings.html",
+        "settings.js",
+        "leaflet/leaflet.css",
+        "leaflet/leaflet.js",
+        "leaflet/images/*"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Amazon Package Tracker",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com https://basemaps.cartocdn.com https://m.media-amazon.com https://images-na.ssl-images-amazon.com data:;"
+  }
+}
